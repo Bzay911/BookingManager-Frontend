@@ -1,98 +1,129 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  FlatList,
+  ScrollView,
+  TouchableOpacity,
+  StatusBar,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import FeaturedCard from "@/components/index/FeaturedCard";
+import BusinessListItem from "@/components/index/BusinessListItem";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const MOCK_BUSINESSES = [
+  { id: "1", name: "Fade & Glory", category: "Barber", rating: 4.9, distance: "0.3 km", queue: 2, isOpen: true },
+  { id: "2", name: "Serenity Nails", category: "Salon", rating: 4.8, distance: "0.7 km", queue: 0, isOpen: true },
+  { id: "3", name: "QuickFix Auto", category: "Mechanic", rating: 4.7, distance: "1.2 km", queue: 6, isOpen: true },
+  { id: "4", name: "ClearSkin Clinic", category: "Clinic", rating: 4.9, distance: "1.8 km", queue: 2, isOpen: false },
+  { id: "5", name: "The Grooming Den", category: "Barber", rating: 4.6, distance: "2.1 km", queue: 1, isOpen: true },
+  { id: "6", name: "Zen Flow Spa", category: "Salon", rating: 5.0, distance: "2.6 km", queue: 4, isOpen: true },
+];
+
+const FILTERS = ["All", "Barber", "Salon", "Mechanic", "Clinic"];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [search, setSearch] = useState("");
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const filtered = MOCK_BUSINESSES.filter(
+    (b) =>
+      (activeFilter === "All" || b.category === activeFilter) &&
+      b.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <View className="flex-1 bg-gray-50">
+      <StatusBar barStyle="dark-content" backgroundColor="#f9fafb" />
+
+      <FlatList
+        data={filtered}
+        keyExtractor={(item) => item.id}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 100, paddingHorizontal: 20 }}
+        renderItem={({ item }) => <BusinessListItem item={item} />}
+        ListEmptyComponent={
+          <View className="items-center pt-16">
+            <Text className="text-sm text-gray-400">No businesses found</Text>
+          </View>
+        }
+        ListHeaderComponent={
+          <View>
+            {/* Header */}
+            <View className="flex-row justify-between items-center pt-14 mb-5">
+              <View>
+                <Text className="text-md text-gray-400 mb-0.5">
+                  Welcome user
+                </Text>
+                <Text className="text-2xl font-extrabold text-gray-900">
+                  Anonymous
+                </Text>
+              </View>
+              <TouchableOpacity className="w-11 h-11 rounded-xl bg-white items-center justify-center border border-gray-200">
+                <Ionicons name="notifications-outline" size={20} color="#111827" />
+              </TouchableOpacity>
+            </View>
+
+            {/* Search */}
+            <View className="flex-row items-center bg-white rounded-xl px-4 py-3 border border-gray-200 mb-4">
+              <Ionicons name="search-outline" size={18} color="#9ca3af" />
+              <TextInput
+                placeholder="Search businesses..."
+                placeholderTextColor="#9ca3af"
+                value={search}
+                onChangeText={setSearch}
+                className="flex-1 ml-2 text-sm text-gray-900"
+              />
+            </View>
+
+            {/* Filters */}
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              className="mb-6"
+            >
+              {FILTERS.map((f) => {
+                const active = activeFilter === f;
+                return (
+                  <TouchableOpacity
+                    key={f}
+                    onPress={() => setActiveFilter(f)}
+                    className={`px-4 py-2 rounded-full mr-2 border ${
+                      active
+                        ? "bg-gray-900 border-gray-900"
+                        : "bg-white border-gray-200"
+                    }`}
+                  >
+                    <Text
+                      className={`text-sm font-semibold ${
+                        active ? "text-white" : "text-gray-700"
+                      }`}
+                    >
+                      {f}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            {/* Popular */}
+            <Text className="text-lg font-extrabold text-gray-900 mb-3">
+              Popular Near You
+            </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-7 p-2">
+              {MOCK_BUSINESSES.map((item) => (
+                <FeaturedCard key={item.id} item={item} />
+              ))}
+            </ScrollView>
+
+            {/* Nearby */}
+            <Text className="text-lg font-extrabold text-gray-900 mb-3">
+              Nearby ({filtered.length})
+            </Text>
+          </View>
+        }
+      />
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
